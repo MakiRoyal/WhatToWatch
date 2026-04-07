@@ -1,0 +1,45 @@
+{
+  "rules": {
+    "sessions": {
+      "$sessionId": {
+        // Lecture: tout utilisateur authentifié
+        ".read": "auth != null",
+
+        "status": {
+          // Seul l'admin peut changer le status (via Cloud Functions en prod)
+          // En MVP: tout utilisateur authentifié
+          ".write": "auth != null"
+        },
+
+        "movies": {
+          // Écriture uniquement lors de la création (admin)
+          ".write": "auth != null"
+        },
+
+        "swipes": {
+          "$userId": {
+            // Chaque utilisateur écrit seulement ses propres swipes
+            ".write": "auth != null && auth.uid == $userId",
+            ".read": "auth != null"
+          }
+        },
+
+        "latestMatch": {
+          ".write": "auth != null",
+          ".read": "auth != null"
+        },
+
+        "chat": {
+          ".write": "auth != null",
+          ".read": "auth != null",
+          "$messageId": {
+            ".validate": "newData.hasChildren(['userId', 'pseudo', 'text', 'timestamp'])
+              && newData.child('text').isString()
+              && newData.child('text').val().length > 0
+              && newData.child('text').val().length <= 300"
+          }
+        }
+      }
+    }
+  }
+}
